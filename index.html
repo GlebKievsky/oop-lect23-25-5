@@ -1,0 +1,1859 @@
+<!DOCTYPE html>
+<html lang="uk" data-theme="system">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>C# Поліморфізм 🚀 | Object, Array, Boxing</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  /* ===== THEME SYSTEM ===== */
+  :root {
+    --bg: #f0f4ff;
+    --bg2: #e4eaff;
+    --bg3: #ffffff;
+    --card: #ffffff;
+    --card2: #f5f7ff;
+    --border: #d0d9ff;
+    --text: #1a1f3a;
+    --text2: #4a5180;
+    --text3: #7880aa;
+    --accent: #4f6ef7;
+    --accent2: #7c3aed;
+    --accent3: #059669;
+    --accent4: #d97706;
+    --danger: #dc2626;
+    --code-bg: #1e2235;
+    --code-text: #e2e8ff;
+    --code-keyword: #c084fc;
+    --code-string: #86efac;
+    --code-comment: #64748b;
+    --code-number: #fbbf24;
+    --code-type: #67e8f9;
+    --code-method: #a5f3fc;
+    --shadow: 0 4px 24px rgba(79,110,247,0.10);
+    --shadow-lg: 0 8px 40px rgba(79,110,247,0.18);
+    --radius: 16px;
+    --radius-sm: 10px;
+    --tag-box: #fef3c7;
+    --tag-box-text: #92400e;
+    --tag-unbox: #dbeafe;
+    --tag-unbox-text: #1e40af;
+    --vis-heap: #fde8ff;
+    --vis-stack: #e0f2fe;
+    --vis-arrow: #6366f1;
+  }
+
+  [data-resolved-theme="dark"] {
+    --bg: #0d0f1e;
+    --bg2: #131628;
+    --bg3: #1a1d35;
+    --card: #181b30;
+    --card2: #1e2240;
+    --border: #2d3158;
+    --text: #e8ecff;
+    --text2: #9ba3d0;
+    --text3: #5c638a;
+    --accent: #6b8eff;
+    --accent2: #a78bfa;
+    --accent3: #34d399;
+    --accent4: #fbbf24;
+    --danger: #f87171;
+    --code-bg: #0a0c16;
+    --code-text: #e2e8ff;
+    --shadow: 0 4px 24px rgba(0,0,0,0.40);
+    --shadow-lg: 0 8px 40px rgba(0,0,0,0.60);
+    --tag-box: #2d1f00;
+    --tag-box-text: #fbbf24;
+    --tag-unbox: #0f1f40;
+    --tag-unbox-text: #93c5fd;
+    --vis-heap: #2a1040;
+    --vis-stack: #0a2040;
+    --vis-arrow: #818cf8;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    transition: background 0.3s, color 0.3s;
+    min-height: 100vh;
+  }
+
+  /* ===== HEADER ===== */
+  .header {
+    background: var(--card);
+    border-bottom: 2px solid var(--border);
+    padding: 0 2rem;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: var(--shadow);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    min-height: 70px;
+  }
+
+  .header-logo {
+    font-size: 1.4rem;
+    font-weight: 900;
+    color: var(--accent);
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    letter-spacing: -0.5px;
+  }
+
+  .header-logo span { color: var(--text); }
+
+  /* ===== THEME SWITCHER ===== */
+  .theme-switcher {
+    display: flex;
+    background: var(--bg2);
+    border: 1.5px solid var(--border);
+    border-radius: 50px;
+    padding: 4px;
+    gap: 2px;
+  }
+
+  .theme-btn {
+    border: none;
+    background: transparent;
+    color: var(--text2);
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 6px 14px;
+    border-radius: 50px;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+  }
+
+  .theme-btn.active {
+    background: var(--accent);
+    color: #fff;
+    box-shadow: 0 2px 8px rgba(79,110,247,0.35);
+  }
+
+  .theme-btn:not(.active):hover { background: var(--border); color: var(--text); }
+
+  /* ===== NAV TABS ===== */
+  .nav-tabs {
+    display: flex;
+    gap: 0.5rem;
+    padding: 1.2rem 2rem;
+    background: var(--bg2);
+    border-bottom: 2px solid var(--border);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .nav-tabs::-webkit-scrollbar { display: none; }
+
+  .tab-btn {
+    border: 2px solid var(--border);
+    background: var(--card);
+    color: var(--text2);
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.88rem;
+    font-weight: 800;
+    padding: 10px 20px;
+    border-radius: 50px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .tab-btn:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-1px); }
+
+  .tab-btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+    box-shadow: 0 4px 16px rgba(79,110,247,0.35);
+    transform: translateY(-2px);
+  }
+
+  /* ===== MAIN ===== */
+  .main { max-width: 960px; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
+
+  .section { display: none; animation: fadeIn 0.4s ease; }
+  .section.active { display: block; }
+
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* ===== HERO CARD ===== */
+  .hero-card {
+    background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 100%);
+    border-radius: var(--radius);
+    padding: 2.5rem;
+    color: #fff;
+    margin-bottom: 2rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-card::before {
+    content: '';
+    position: absolute;
+    top: -50px; right: -50px;
+    width: 200px; height: 200px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 50%;
+  }
+
+  .hero-card::after {
+    content: '';
+    position: absolute;
+    bottom: -30px; left: 30%;
+    width: 150px; height: 150px;
+    background: rgba(255,255,255,0.06);
+    border-radius: 50%;
+  }
+
+  .hero-card h1 { font-size: 2rem; font-weight: 900; margin-bottom: 0.5rem; }
+  .hero-card p { font-size: 1.05rem; color: #fff; opacity: 1; max-width: 600px; font-weight: 600; }
+  .hero-emoji { font-size: 3rem; margin-bottom: 0.5rem; display: block; }
+
+  /* ===== CARDS ===== */
+  .card {
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.8rem;
+    margin-bottom: 1.5rem;
+    box-shadow: var(--shadow);
+    transition: box-shadow 0.2s;
+  }
+
+  .card:hover { box-shadow: var(--shadow-lg); }
+
+  .card-title {
+    font-size: 1.25rem;
+    font-weight: 900;
+    color: var(--text);
+    margin-bottom: 0.8rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .card-subtitle {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--accent);
+    margin: 1.2rem 0 0.6rem;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  p { color: var(--text2); margin-bottom: 0.8rem; font-size: 0.97rem; }
+  p:last-child { margin-bottom: 0; }
+  p strong { color: var(--text); font-weight: 800; }
+
+  /* ===== INFO BOXES ===== */
+  .info-box {
+    background: var(--bg2);
+    border-left: 4px solid var(--accent);
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    padding: 1rem 1.2rem;
+    margin: 1rem 0;
+  }
+
+  .info-box.tip { border-color: var(--accent3); }
+  .info-box.warn { border-color: var(--accent4); }
+  .info-box.danger { border-color: var(--danger); }
+  .info-box-title { font-weight: 800; color: var(--text); margin-bottom: 0.4rem; font-size: 0.92rem; }
+
+  .tip-box {
+    background: linear-gradient(135deg, rgba(79,110,247,0.08), rgba(124,58,237,0.08));
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 1rem 1.2rem;
+    margin: 1rem 0;
+    font-size: 0.92rem;
+    color: var(--text2);
+  }
+
+  /* ===== CODE BLOCKS ===== */
+  .code-wrap {
+    background: var(--code-bg);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    margin: 1rem 0;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+    position: relative;
+  }
+
+  .code-header {
+    background: rgba(255,255,255,0.05);
+    padding: 0.6rem 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+
+  .code-lang {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    color: rgba(255,255,255,0.4);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-weight: 600;
+  }
+
+  .code-dots { display: flex; gap: 6px; }
+  .dot { width: 12px; height: 12px; border-radius: 50%; }
+  .dot-r { background: #ff5f57; }
+  .dot-y { background: #ffbd2e; }
+  .dot-g { background: #28c840; }
+
+  pre {
+    padding: 1.2rem;
+    overflow-x: auto;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.85rem;
+    line-height: 1.7;
+    color: var(--code-text);
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255,255,255,0.15) transparent;
+  }
+
+  .kw { color: var(--code-keyword); font-weight: 600; }
+  .str { color: var(--code-string); }
+  .cm { color: var(--code-comment); font-style: italic; }
+  .nm { color: var(--code-number); }
+  .tp { color: var(--code-type); }
+  .mt { color: var(--code-method); }
+  .vr { color: #f9a8d4; }
+
+  /* ===== GRID ===== */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  @media(max-width:700px) { .grid-2 { grid-template-columns: 1fr; } }
+
+  /* ===== METHOD TABLE ===== */
+  .method-table { width: 100%; border-collapse: collapse; margin: 1rem 0; }
+  .method-table th {
+    background: var(--accent);
+    color: #fff;
+    padding: 0.7rem 1rem;
+    text-align: left;
+    font-size: 0.88rem;
+    font-weight: 800;
+  }
+  .method-table th:first-child { border-radius: 10px 0 0 0; }
+  .method-table th:last-child { border-radius: 0 10px 0 0; }
+  .method-table td {
+    padding: 0.7rem 1rem;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.88rem;
+    color: var(--text2);
+  }
+  .method-table tr:hover td { background: var(--bg2); }
+  .method-table tr:last-child td { border-bottom: none; }
+  .method-name {
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 700;
+    color: var(--accent);
+    font-size: 0.82rem;
+    background: rgba(79,110,247,0.1);
+    padding: 2px 6px;
+    border-radius: 4px;
+  }
+
+  /* ===== BADGE / CHIPS ===== */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 10px;
+    border-radius: 50px;
+    font-size: 0.75rem;
+    font-weight: 800;
+    letter-spacing: 0.3px;
+  }
+  .badge-blue { background: rgba(79,110,247,0.15); color: var(--accent); }
+  .badge-green { background: rgba(5,150,105,0.15); color: var(--accent3); }
+  .badge-orange { background: rgba(217,119,6,0.15); color: var(--accent4); }
+  .badge-red { background: rgba(220,38,38,0.15); color: var(--danger); }
+
+  /* ===== INTERACTIVE DEMO ===== */
+  .demo-area {
+    background: var(--card2);
+    border: 2px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    margin: 1rem 0;
+  }
+
+  .demo-title {
+    font-weight: 900;
+    font-size: 1rem;
+    color: var(--text);
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .demo-controls { display: flex; flex-wrap: wrap; gap: 0.7rem; margin-bottom: 1.2rem; }
+
+  .btn {
+    font-family: 'Nunito', sans-serif;
+    font-weight: 800;
+    font-size: 0.88rem;
+    padding: 8px 18px;
+    border-radius: 50px;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #fff;
+    box-shadow: 0 3px 10px rgba(79,110,247,0.3);
+  }
+
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 5px 16px rgba(79,110,247,0.45); }
+  .btn-primary:active { transform: translateY(0); }
+
+  .btn-secondary {
+    background: var(--bg2);
+    color: var(--text2);
+    border: 1.5px solid var(--border);
+  }
+
+  .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+
+  .btn-green { background: var(--accent3); color: #fff; }
+  .btn-orange { background: var(--accent4); color: #fff; }
+
+  .output-area {
+    background: var(--code-bg);
+    border-radius: var(--radius-sm);
+    padding: 1rem 1.2rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.85rem;
+    color: var(--code-text);
+    min-height: 80px;
+    white-space: pre-wrap;
+    line-height: 1.7;
+    position: relative;
+  }
+
+  .output-area .ok { color: #86efac; }
+  .output-area .err { color: #f87171; }
+  .output-area .info { color: #67e8f9; }
+  .output-area .val { color: #fbbf24; }
+  .output-area .gray { color: #64748b; }
+
+  /* ===== ANALOGY BOX ===== */
+  .analogy {
+    background: linear-gradient(135deg, rgba(251,191,36,0.1), rgba(217,119,6,0.05));
+    border: 1.5px solid rgba(217,119,6,0.3);
+    border-radius: var(--radius-sm);
+    padding: 1.2rem;
+    margin: 1rem 0;
+  }
+
+  .analogy-title { font-weight: 900; color: var(--accent4); margin-bottom: 0.5rem; font-size: 0.9rem; }
+
+  /* ===== BOXING VIS ===== */
+  .boxing-vis {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1.5rem;
+    padding: 2rem;
+    flex-wrap: wrap;
+  }
+
+  .mem-block {
+    border-radius: 14px;
+    padding: 1.2rem;
+    min-width: 140px;
+    text-align: center;
+    border: 2px solid;
+    transition: all 0.5s cubic-bezier(0.34,1.56,0.64,1);
+  }
+
+  .stack-block {
+    background: var(--vis-stack);
+    border-color: #38bdf8;
+  }
+
+  .heap-block {
+    background: var(--vis-heap);
+    border-color: #d946ef;
+  }
+
+  .mem-label {
+    font-size: 0.72rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    opacity: 0.6;
+    margin-bottom: 0.5rem;
+  }
+
+  .mem-value {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 1.4rem;
+    font-weight: 700;
+  }
+
+  .mem-type {
+    font-size: 0.75rem;
+    opacity: 0.7;
+    margin-top: 0.3rem;
+  }
+
+  .arrow-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .arrow-label {
+    font-size: 0.72rem;
+    font-weight: 800;
+    color: var(--vis-arrow);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .arrow {
+    font-size: 1.8rem;
+    color: var(--vis-arrow);
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.6;transform:scale(1.2)} }
+
+  .boxing-btn-row {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-bottom: 1rem;
+  }
+
+  /* ===== STEP INDICATOR ===== */
+  .steps { display: flex; gap: 0; margin: 1.5rem 0; }
+
+  .step {
+    flex: 1;
+    padding: 0.7rem 1rem;
+    text-align: center;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--text3);
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+  }
+
+  .step:first-child { border-radius: 12px 0 0 12px; }
+  .step:last-child { border-radius: 0 12px 12px 0; }
+
+  .step.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+    z-index: 1;
+  }
+
+  .step-content { display: none; }
+  .step-content.active { display: block; animation: fadeIn 0.3s ease; }
+
+  /* ===== QUOTE ===== */
+  .quote {
+    border-left: 4px solid var(--accent2);
+    padding: 0.8rem 1.2rem;
+    margin: 1rem 0;
+    font-style: italic;
+    color: var(--text2);
+    background: var(--bg2);
+    border-radius: 0 10px 10px 0;
+  }
+
+  /* ===== PROGRESS / MEMORY VIS ===== */
+  .memory-diagram {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    margin: 1.5rem 0;
+  }
+
+  .memory-section {
+    border-radius: 14px;
+    overflow: hidden;
+    border: 2px solid var(--border);
+  }
+
+  .memory-section-header {
+    padding: 0.6rem 1rem;
+    font-weight: 900;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .stack-header { background: rgba(56,189,248,0.2); color: #0284c7; }
+  .heap-header { background: rgba(217,70,239,0.2); color: #a21caf; }
+
+  [data-resolved-theme="dark"] .stack-header { color: #38bdf8; }
+  [data-resolved-theme="dark"] .heap-header { color: #e879f9; }
+
+  .memory-cells { padding: 0.8rem; }
+
+  .mem-cell {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.5rem 0.7rem;
+    border-radius: 8px;
+    margin-bottom: 0.4rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.78rem;
+    transition: all 0.4s;
+  }
+
+  .mem-cell-stack { background: rgba(56,189,248,0.1); }
+  .mem-cell-heap { background: rgba(217,70,239,0.1); }
+  .mem-cell-name { color: var(--text2); font-weight: 600; }
+  .mem-cell-val { font-weight: 700; color: var(--text); }
+  .mem-cell-type { color: var(--text3); font-size: 0.72rem; }
+
+  .highlight-anim {
+    animation: highlightCell 1s ease;
+  }
+
+  @keyframes highlightCell {
+    0% { background: rgba(255,220,50,0.3); transform: scale(1.02); }
+    100% { background: rgba(56,189,248,0.1); transform: scale(1); }
+  }
+
+  .highlight-anim-heap {
+    animation: highlightCellHeap 1s ease;
+  }
+
+  @keyframes highlightCellHeap {
+    0% { background: rgba(255,220,50,0.3); transform: scale(1.02); }
+    100% { background: rgba(217,70,239,0.1); transform: scale(1); }
+  }
+
+  /* ===== INPUT DEMO ===== */
+  .input-row { display: flex; gap: 0.7rem; align-items: center; flex-wrap: wrap; }
+  .demo-input {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.88rem;
+    padding: 8px 14px;
+    border-radius: 10px;
+    border: 1.5px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.2s;
+    min-width: 120px;
+  }
+
+  .demo-input:focus { border-color: var(--accent); }
+
+  /* ===== ACCORDION ===== */
+  .accordion { border: 1.5px solid var(--border); border-radius: var(--radius-sm); overflow: hidden; margin: 0.7rem 0; }
+  .acc-header {
+    width: 100%;
+    text-align: left;
+    padding: 0.9rem 1.1rem;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 800;
+    font-size: 0.95rem;
+    color: var(--text);
+    background: var(--card2);
+    border: none;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: background 0.2s;
+  }
+  .acc-header:hover { background: var(--bg2); }
+  .acc-arrow { transition: transform 0.3s; font-size: 0.8rem; }
+  .acc-body { padding: 0; max-height: 0; overflow: hidden; transition: max-height 0.4s ease, padding 0.3s; }
+  .accordion.open .acc-body { padding: 1rem 1.1rem; max-height: 2000px; }
+  .accordion.open .acc-arrow { transform: rotate(90deg); }
+
+  /* ===== SCROLL REVEAL ===== */
+  .reveal { opacity: 0; transform: translateY(20px); transition: opacity 0.5s, transform 0.5s; }
+  .revealed { opacity: 1; transform: translateY(0); }
+
+  /* ===== FOOTER ===== */
+  .footer {
+    text-align: center;
+    padding: 2rem;
+    color: var(--text3);
+    font-size: 0.85rem;
+    border-top: 1.5px solid var(--border);
+    margin-top: 3rem;
+  }
+
+  /* ===== QUIZ ===== */
+  .quiz-option {
+    display: block;
+    width: 100%;
+    text-align: left;
+    padding: 0.9rem 1.2rem;
+    margin: 0.5rem 0;
+    border-radius: var(--radius-sm);
+    border: 2px solid var(--border);
+    background: var(--card2);
+    color: var(--text);
+    font-family: 'Nunito', sans-serif;
+    font-weight: 700;
+    font-size: 0.92rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .quiz-option:hover:not(:disabled) { border-color: var(--accent); background: var(--bg2); }
+  .quiz-option.correct { border-color: var(--accent3); background: rgba(52,211,153,0.1); color: var(--accent3); }
+  .quiz-option.wrong { border-color: var(--danger); background: rgba(248,113,113,0.1); color: var(--danger); }
+  .quiz-result { margin-top: 0.8rem; font-weight: 800; font-size: 0.95rem; padding: 0.7rem 1rem; border-radius: var(--radius-sm); }
+  .quiz-result.good { background: rgba(52,211,153,0.15); color: var(--accent3); }
+  .quiz-result.bad { background: rgba(248,113,113,0.15); color: var(--danger); }
+
+  /* scrollbar */
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 10px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--text3); }
+
+  .section-intro { font-size: 1.05rem; color: var(--text2); margin-bottom: 1.5rem; line-height: 1.8; }
+
+  @media (max-width: 600px) {
+    .header { padding: 0.7rem 1rem; }
+    .nav-tabs { padding: 0.8rem 1rem; }
+    .main { padding: 1.2rem 1rem 3rem; }
+    .hero-card { padding: 1.5rem; }
+    .hero-card h1 { font-size: 1.5rem; }
+    .boxing-vis { gap: 0.8rem; padding: 1rem; }
+    .memory-diagram { grid-template-columns: 1fr; }
+    pre { font-size: 0.78rem; }
+    .steps { flex-wrap: wrap; }
+    .step { border-radius: 8px; margin: 2px; flex: 0 0 auto; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <a class="header-logo" href="#">🚀 <span>C#</span> Поліморфізм</a>
+  <div class="theme-switcher">
+    <button class="theme-btn" data-mode="light" onclick="setTheme('light')">☀️ Світла</button>
+    <button class="theme-btn" data-mode="dark" onclick="setTheme('dark')">🌙 Темна</button>
+    <button class="theme-btn" data-mode="system" onclick="setTheme('system')">💻 Системна</button>
+  </div>
+</header>
+
+<!-- NAV TABS -->
+<nav class="nav-tabs">
+  <button class="tab-btn active" onclick="showTab('object')">🧱 Клас Object</button>
+  <button class="tab-btn" onclick="showTab('array')">📦 Клас Array</button>
+  <button class="tab-btn" onclick="showTab('boxing')">🥊 Boxing / Unboxing</button>
+
+</nav>
+
+<main class="main">
+
+  <!-- ===================== SECTION: OBJECT ===================== -->
+  <section id="tab-object" class="section active">
+    <div class="hero-card">
+      <span class="hero-emoji">🧱</span>
+      <h1>Клас Object у C#</h1>
+      <p>Основа всіх основ! Кожен клас у C# — нащадок Object. Розберемо докладно та з прикладами.</p>
+    </div>
+
+    <div class="card reveal">
+      <div class="card-title">🤔 Що таке клас Object?</div>
+      <p><strong>Object</strong> — це фундамент C#. Уяви велике генеалогічне дерево: Object стоїть на самому верху, і <em>всі</em> інші класи — його нащадки.</p>
+      <div class="analogy">
+        <div class="analogy-title">🏠 Аналогія з реальним життям</div>
+        <p style="margin:0;color:var(--text2)">Уяви, що є клас "Жива Істота". Від нього наслідуються "Тварина", "Рослина", "Людина". Так само Object — це "Жива Істота" у світі C#. Від нього наслідується <strong>все</strong>: рядки, числа, масиви, власні класи.</p>
+      </div>
+      <div class="code-wrap">
+        <div class="code-header"><div class="code-dots"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span></div><span class="code-lang">C#</span></div>
+        <pre><span class="cm">// Ці два записи — абсолютно однакові!</span>
+<span class="kw">class</span> <span class="tp">MyClass</span> { }                    <span class="cm">// неявно наслідується від Object</span>
+<span class="kw">class</span> <span class="tp">MyClass</span> : <span class="tp">object</span> { }           <span class="cm">// явно вказано Object</span>
+
+<span class="cm">// object — це псевдонім для System.Object</span>
+<span class="tp">object</span> <span class="vr">myVar</span> = <span class="nm">42</span>;                   <span class="cm">// будь-який тип можна зберегти в object!</span>
+<span class="tp">object</span> <span class="vr">myStr</span> = <span class="str">"Привіт"</span>;
+<span class="tp">object</span> <span class="vr">myArr</span> = <span class="kw">new</span> <span class="kw">int</span>[] { <span class="nm">1</span>, <span class="nm">2</span>, <span class="nm">3</span> };</pre>
+      </div>
+    </div>
+
+    <div class="card reveal">
+      <div class="card-title">⚙️ Методи класу Object</div>
+      <p>Object надає кілька <strong>базових методів</strong>, які є у кожного об'єкта C#. Давай розглянемо кожен окремо!</p>
+
+      <table class="method-table">
+        <tr>
+          <th>Метод</th>
+          <th>Що робить</th>
+          <th>Тип</th>
+        </tr>
+        <tr><td><span class="method-name">ToString()</span></td><td>Перетворює об'єкт на рядок</td><td><span class="badge badge-blue">virtual</span></td></tr>
+        <tr><td><span class="method-name">Equals()</span></td><td>Порівнює два об'єкти</td><td><span class="badge badge-blue">virtual</span></td></tr>
+        <tr><td><span class="method-name">GetHashCode()</span></td><td>Повертає числовий хеш-код</td><td><span class="badge badge-blue">virtual</span></td></tr>
+        <tr><td><span class="method-name">GetType()</span></td><td>Повертає тип об'єкта</td><td><span class="badge badge-green">не virtual</span></td></tr>
+        <tr><td><span class="method-name">ReferenceEquals()</span></td><td>Порівнює посилання (адреси)</td><td><span class="badge badge-green">static</span></td></tr>
+      </table>
+    </div>
+
+    <!-- ToString -->
+    <div class="card reveal">
+      <div class="card-title">📝 ToString() — "Скажи, хто ти!"</div>
+      <p><strong>ToString()</strong> — мабуть, найпопулярніший метод. Він перетворює будь-який об'єкт на текстовий рядок. C# сам викликає його, наприклад, у <code>Console.WriteLine()</code>.</p>
+
+      <div class="analogy">
+        <div class="analogy-title">🎭 Аналогія</div>
+        <p style="margin:0;color:var(--text2)">Уяви, ти просиш людину: "Представся!" — і кожна відповідає по-своєму. Число 42 скаже "42", клас Person скаже "Іван, 25 років". ToString() — це і є такий запит.</p>
+      </div>
+
+      <div class="code-wrap">
+        <div class="code-header"><div class="code-dots"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span></div><span class="code-lang">C#</span></div>
+        <pre><span class="cm">// 1. Вбудовані типи вже мають ToString()</span>
+<span class="kw">int</span> <span class="vr">age</span> = <span class="nm">25</span>;
+<span class="tp">Console</span>.<span class="mt">WriteLine</span>(<span class="vr">age</span>.<span class="mt">ToString</span>());         <span class="cm">// "25"</span>
+
+<span class="kw">double</span> <span class="vr">pi</span> = <span class="nm">3.14159</span>;
+<span class="tp">Console</span>.<span class="mt">WriteLine</span>(<span class="vr">pi</span>.<span class="mt">ToString</span>(<span class="str">"F2"</span>));      <span class="cm">// "3.14" (формат 2 знаки)</span>
+
+<span class="kw">bool</span> <span class="vr">flag</span> = <span class="kw">true</span>;
+<span class="tp">Console</span>.<span class="mt">WriteLine</span>(<span class="vr">flag</span>.<span class="mt">ToString</span>());        <span class="cm">// "True"</span>
+
+<span class="cm">// 2. Власний клас БЕЗ перевизначення</span>
+<span class="kw">class</span> <span class="tp">Dog</span> { <span class="kw">public string</span> <span class="vr">Name</span> = <span class="str">"Рекс"</span>; }
+<span class="tp">Dog</span> <span class="vr">dog</span> = <span class="kw">new</span> <span class="tp">Dog</span>();
+<span class="tp">Console</span>.<span class="mt">WriteLine</span>(<span class="vr">dog</span>.<span class="mt">ToString</span>());          <span class="cm">// "Dog" (назва класу)</span>
+
+<span class="cm">// 3. Власний клас З перевизначенням (override)</span>
+<span class="kw">class</span> <span class="tp">Cat</span>
+{
+    <span class="kw">public string</span> <span class="vr">Name</span>;
+    <span class="kw">public int</span> <span class="vr">Age</span>;
+
+    <span class="kw">public override string</span> <span class="mt">ToString</span>()
+    {
+        <span class="kw">return</span> <span class="str">$"🐱 Кіт {<span class="vr">Name</span>}, вік: {<span class="vr">Age</span>} рок."</span>;
+    }
+}
+
+<span class="tp">Cat</span> <span class="vr">cat</span> = <span class="kw">new</span> <span class="tp">Cat</span> { <span class="vr">Name</span> = <span class="str">"Мурчик"</span>, <span class="vr">Age</span> = <span class="nm">3</span> };
+<span class="tp">Console</span>.<span class="mt">WriteLine</span>(<span class="vr">cat</span>);     <span class="cm">// "🐱 Кіт Мурчик, вік: 3 рок."</span>
+<span class="cm">// Console.WriteLine сам викликає ToString()!</span></pre>
+      </div>
+
+      <!-- DEMO: toString -->
+      <div class="demo-area">
+        <div class="demo-title">🎮 Інтерактив: ToString()</div>
+        <div class="input-row">
+          <input class="demo-input" id="ts-num" type="number" value="42" placeholder="Число" style="width:100px">
+          <select class="demo-input" id="ts-fmt" style="width:120px">
+            <option value="">без форматування</option>
+            <option value="F0">F0 (ціле)</option>
+            <option value="F2">F2 (2 знаки)</option>
+            <option value="F4">F4 (4 знаки)</option>
+            <option value="E2">E2 (науковий)</option>
+            <option value="P1">P1 (відсотки)</option>
+            <option value="C2">C2 (валюта)</option>
+          </select>
+          <button class="btn btn-primary" onclick="demoToString()">▶ Запустити</button>
+        </div>
+        <div class="output-area" id="ts-out">// Натисни "Запустити" щоб побачити результат...</div>
+      </div>
+    </div>
+
+    <!-- Equals -->
+    <div class="card reveal">
+      <div class="card-title">⚖️ Equals() — "Чи однакові?"</div>
+      <p><strong>Equals()</strong> порівнює два об'єкти. Але тут є важлива різниця: для <strong>значимих типів</strong> (int, double тощо) порівнюється <em>значення</em>, а для <strong>посилальних типів</strong> (клас) — <em>адреса в пам'яті</em>, якщо не перевизначити.</p>
+
+      <div class="grid-2">
+        <div class="info-box">
+          <div class="info-box-title">✅ Значимі типи (Value types)</div>
+          <p style="margin:0;font-size:0.88rem">int, double, bool, char, struct — порівнюють <strong>значення</strong></p>
+        </div>
+        <div class="info-box warn">
+          <div class="info-box-title">⚠️ Посилальні типи (Reference types)</div>
+          <p style="margin:0;font-size:0.88rem">class, string, array — за замовчуванням порівнюють <strong>посилання (адресу)</strong></p>
+        </div>
+      </div>
+
+      <div class="code-wrap">
+        <div class="code-header"><div class="code-dots"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span></div><span class="code-lang">C#</span></div>
+        <pre><span class="cm">// 1. Числа — порівнюються значення ✅</span>
+<span class="kw">int</span> <span class="vr">a</span> = <span class="nm">10</span>, <span class="vr">b</span> = <span class="nm">10</span>;
+<span class="tp">Console</span>.<span class="mt">WriteLine</span>(<span class="vr">a</span>.<span class="mt">Equals</span>(<span class="vr">b</span>));      <span class="cm">// True ✅</span>
+
+<span class="cm">// 2. Рядки — порівнюються значення (особливий випадок) ✅</span>
+<span class="kw">string</span> <span class="vr">s1</span> = <span class="str">"привіт"</span>;
+<span class="kw">string</span> <span class="vr">s2</span> = <span class="str">"привіт"</span>;
+<span class="tp">Console</span>.<span class="mt">WriteLine</span>(<span class="vr">s1</span>.<span class="mt">Equals</span>(<span class="vr">s2</span>));    <span class="cm">// True (string перевизначив Equals)</span>
+
+<span class="cm">// 3. Власний клас БЕЗ перевизначення ❌</span>
+<span class="kw">class</span> <span class="tp">Point</span> { <span class="kw">public int</span> <span class="vr">X</span>, <span class="vr">Y</span>; }
+<span class="tp">Point</span> <span class="vr">p1</span> = <span class="kw">new</span> <span class="tp">Point</span> { <span class="vr">X</span>=<span class="nm">1</span>, <span class="vr">Y</span>=<span class="nm">2</span> };
+<span class="tp">Point</span> <span class="vr">p2</span> = <span class="kw">new</span> <span class="tp">Point</span> { <span class="vr">X</span>=<span class="nm">1</span>, <span class="vr">Y</span>=<span class="nm">2</span> };
+<span class="tp">Console</span>.<span class="mt">WriteLine</span>(<span class="vr">p1</span>.<span class="mt">Equals</span>(<span class="vr">p2</span>));  <span class="cm">// False! (різні адреси в пам'яті)</span>
+
+<span class="cm">// 4. Власний клас З перевизначенням ✅</span>
+<span class="kw">class</span> <span class="tp">PointV2</span>
+{
+    <span class="kw">public int</span> <span class="vr">X</span>, <span class="vr">Y</span>;
+    <span class="kw">public override bool</span> <span class="mt">Equals</span>(<span class="tp">object</span> <span class="vr">obj</span>)
+    {
+        <span class="kw">if</span> (<span class="vr">obj</span> <span class="kw">is</span> <span class="tp">PointV2</span> <span class="vr">other</span>)
+            <span class="kw">return</span> <span class="vr">X</span> == <span class="vr">other</span>.<span class="vr">X</span> && <span class="vr">Y</span> == <span class="vr">other</span>.<span class="vr">Y</span>;
+        <span class="kw">return false</span>;
+    }
+}
+<span class="tp">PointV2</span> <span class="vr">q1</span> = <span class="kw">new</span> <span class="tp">PointV2</span> { <span class="vr">X</span>=<span class="nm">5</span>, <span class="vr">Y</span>=<span class="nm">5</span> };
+<span class="tp">PointV2</span> <span class="vr">q2</span> = <span class="kw">new</span> <span class="tp">PointV2</span> { <span class="vr">X</span>=<span class="nm">5</span>, <span class="vr">Y</span>=<span class="nm">5</span> };
+<span class="tp">Console</span>.<span class="mt">WriteLine</span>(<span class="vr">q1</span>.<span class="mt">Equals</span>(<span class="vr">q2</span>));  <span class="cm">// True! ✅</span></pre>
+      </div>
+
+      <div class="demo-area">
+        <div class="demo-title">🎮 Інтерактив: Equals() vs ReferenceEquals()</div>
+        <div class="demo-controls">
+          <button class="btn btn-primary" onclick="demoEquals('same_ref')">Один об'єкт</button>
+          <button class="btn btn-primary" onclick="demoEquals('diff_obj')">Два об'єкти з однаковими даними</button>
+          <button class="btn btn-primary" onclick="demoEquals('strings')">Рядки</button>
+          <button class="btn btn-primary" onclick="demoEquals('nums')">Числа</button>
+        </div>
+        <div class="output-area" id="eq-out">// Обери сценарій...</div>
+      </div>
+    </div>
+
+    <!-- GetType -->
+    <div class="card reveal">
+      <div class="card-title">🔍 GetType() — "Хто ти насправді?"</div>
+      <p><strong>GetType()</strong> повертає об'єкт типу <code>Type</code>, який описує справжній тип об'єкта. Дуже зручно для рефлексії та налагодження!</p>
+      <div class="code-wrap">
+        <div class="code-header"><div class="code-dots"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span></div><span class="code-lang">C#</span></div>
+        <pre><span class="kw">int</span> <span class="vr">num</span> = <span class="nm">100</span>;
+<span class="tp">Console</span>.<span class="mt">WriteLine</span>(<span class="vr">num</span>.<span class="mt">GetType</span>());           <span class="cm">// System.Int32</span>
+<span class="tp">Console</span>.<span class="mt">WriteLine</span>(<span class="vr">num</span>.<span class="mt">GetType</span>().<span class="vr">Name</span>);      <span class="cm">// Int32</span>
+<span class="tp">Console</span>.<span class="mt">WriteLine</span>(<span class="vr">num</span>.<span class="mt">GetType</span>().<span class="vr">FullName</span>);  <span class="cm">// System.Int32</span>
+
+<span class="kw">string</span> <span class="vr">str</span> = <span class="str">"тест"</span>;
+<span class="tp">Console</span>.<span class="mt">WriteLine</span>(<span class="vr">str</span>.<span class="mt">GetType</span>().<span class="vr">Name</span>);     <span class="cm">// String</span>
+
+<span class="cm">// Перевірка типу</span>
+<span class="tp">object</span> <span class="vr">unknown</span> = <span class="nm">42</span>;
+<span class="kw">if</span> (<span class="vr">unknown</span>.<span class="mt">GetType</span>() == <span class="kw">typeof</span>(<span class="kw">int</span>))
+    <span class="tp">Console</span>.<span class="mt">WriteLine</span>(<span class="str">"Це число int!"</span>);      <span class="cm">// виконається!</span>
+
+<span class="cm">// Зручніше — оператор is</span>
+<span class="kw">if</span> (<span class="vr">unknown</span> <span class="kw">is int</span> <span class="vr">intVal</span>)
+    <span class="tp">Console</span>.<span class="mt">WriteLine</span>(<span class="str">$"Значення: {<span class="vr">intVal</span>}"</span>); <span class="cm">// "Значення: 42"</span>
+
+<span class="cm">// Дізнатись методи класу (рефлексія)</span>
+<span class="kw">var</span> <span class="vr">type</span> = <span class="kw">typeof</span>(<span class="kw">string</span>);
+<span class="kw">var</span> <span class="vr">methods</span> = <span class="vr">type</span>.<span class="mt">GetMethods</span>();
+<span class="tp">Console</span>.<span class="mt">WriteLine</span>(<span class="str">$"Методів у string: {<span class="vr">methods</span>.<span class="vr">Length</span>}"</span>); <span class="cm">// ~100+</span></pre>
+      </div>
+
+      <div class="demo-area">
+        <div class="demo-title">🎮 Інтерактив: GetType() в дії</div>
+        <div class="demo-controls">
+          <button class="btn btn-primary" onclick="demoGetType('int')">int 42</button>
+          <button class="btn btn-primary" onclick="demoGetType('str')">string "Hello"</button>
+          <button class="btn btn-primary" onclick="demoGetType('arr')">int[]</button>
+          <button class="btn btn-primary" onclick="demoGetType('bool')">bool true</button>
+          <button class="btn btn-primary" onclick="demoGetType('dbl')">double 3.14</button>
+        </div>
+        <div class="output-area" id="gt-out">// Обери тип щоб побачити інформацію...</div>
+      </div>
+    </div>
+
+    <!-- ReferenceEquals -->
+    <div class="card reveal">
+      <div class="card-title">🔗 ReferenceEquals()</div>
+      <div class="card-subtitle">🔗 ReferenceEquals()</div>
+      <p><strong>ReferenceEquals()</strong> — статичний метод. Перевіряє, чи вказують дві змінні на <em>один і той же</em> об'єкт у пам'яті (не копії, а саме один!)</p>
+      <div class="code-wrap">
+        <div class="code-header"><div class="code-dots"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span></div><span class="code-lang">C#</span></div>
+        <pre><span class="tp">object</span> <span class="vr">a</span> = <span class="kw">new</span> <span class="tp">object</span>();
+<span class="tp">object</span> <span class="vr">b</span> = <span class="vr">a</span>;           <span class="cm">// b вказує на ТОЙ САМИЙ об'єкт</span>
+<span class="tp">object</span> <span class="vr">c</span> = <span class="kw">new</span> <span class="tp">object</span>(); <span class="cm">// c — новий об'єкт</span>
+
+<span class="tp">Console</span>.<span class="mt">WriteLine</span>(<span class="tp">object</span>.<span class="mt">ReferenceEquals</span>(<span class="vr">a</span>, <span class="vr">b</span>)); <span class="cm">// True  ✅</span>
+<span class="tp">Console</span>.<span class="mt">WriteLine</span>(<span class="tp">object</span>.<span class="mt">ReferenceEquals</span>(<span class="vr">a</span>, <span class="vr">c</span>)); <span class="cm">// False ❌</span>
+
+<span class="cm">// Рядки</span>
+<span class="kw">string</span> <span class="vr">s1</span> = <span class="str">"hello"</span>;
+<span class="kw">string</span> <span class="vr">s2</span> = <span class="str">"hello"</span>;
+<span class="tp">Console</span>.<span class="mt">WriteLine</span>(<span class="tp">object</span>.<span class="mt">ReferenceEquals</span>(<span class="vr">s1</span>, <span class="vr">s2</span>)); <span class="cm">// True</span></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== SECTION: ARRAY ===================== -->
+  <section id="tab-array" class="section">
+    <div class="hero-card" style="background: linear-gradient(135deg, #059669, #0d9488);">
+      <span class="hero-emoji">📦</span>
+      <h1>Клас Array у C#</h1>
+      <p>Масиви — твій перший контейнер для зберігання даних. Розберемо всі методи зі смаком!</p>
+    </div>
+
+    <div class="card reveal">
+      <div class="card-title">🎒 Що таке масив?</div>
+      <p>Масив — це <strong>послідовна колекція елементів одного типу</strong>. Уяви поїзд: кожен вагон — це комірка масиву, і вони йдуть по порядку: вагон 0, 1, 2, 3...</p>
+      <div class="analogy">
+        <div class="analogy-title">🚂 Аналогія: Поїзд</div>
+        <p style="margin:0;color:var(--text2)">Масив <code>int[] ages = new int[5]</code> — це поїзд з 5 вагонів. Перший вагон — це <code>ages[0]</code>, другий — <code>ages[1]</code>. Увага: нумерація починається з нуля!</p>
+      </div>
+      <div class="code-wrap">
+        <div class="code-header"><div class="code-dots"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span></div><span class="code-lang">C#</span></div>
+        <pre><span class="cm">// Способи створення масиву</span>
+<span class="kw">int</span>[] <span class="vr">arr1</span> = <span class="kw">new int</span>[<span class="nm">5</span>];                       <span class="cm">// 5 нулів: [0,0,0,0,0]</span>
+<span class="kw">int</span>[] <span class="vr">arr2</span> = <span class="kw">new int</span>[] { <span class="nm">10</span>, <span class="nm">20</span>, <span class="nm">30</span>, <span class="nm">40</span> };    <span class="cm">// ініціалізація</span>
+<span class="kw">int</span>[] <span class="vr">arr3</span> = { <span class="nm">1</span>, <span class="nm">2</span>, <span class="nm">3</span>, <span class="nm">4</span>, <span class="nm">5</span> };                <span class="cm">// коротка форма</span>
+<span class="kw">string</span>[] <span class="vr">names</span> = { <span class="str">"Іван"</span>, <span class="str">"Марія"</span>, <span class="str">"Олег"</span> };
+
+<span class="cm">// Доступ до елементів</span>
+<span class="tp">Console</span>.<span class="mt">WriteLine</span>(<span class="vr">arr3</span>[<span class="nm">0</span>]);  <span class="cm">// 1 (перший!)</span>
+<span class="tp">Console</span>.<span class="mt">WriteLine</span>(<span class="vr">arr3</span>[<span class="nm">4</span>]);  <span class="cm">// 5 (п'ятий, але індекс 4)</span>
+
+<span class="vr">arr3</span>[<span class="nm">2</span>] = <span class="nm">99</span>;              <span class="cm">// змінюємо третій елемент</span>
+
+<span class="cm">// Довжина масиву</span>
+<span class="tp">Console</span>.<span class="mt">WriteLine</span>(<span class="vr">arr3</span>.<span class="vr">Length</span>); <span class="cm">// 5</span>
+
+<span class="cm">// Перебір масиву</span>
+<span class="kw">foreach</span> (<span class="kw">int</span> <span class="vr">item</span> <span class="kw">in</span> <span class="vr">arr3</span>)
+    <span class="tp">Console</span>.<span class="mt">Write</span>(<span class="vr">item</span> + <span class="str">" "</span>); <span class="cm">// 1 2 99 4 5</span></pre>
+      </div>
+    </div>
+
+    <!-- Sort, Reverse -->
+    <div class="card reveal">
+      <div class="card-title">🔀 Sort() та Reverse() — сортуємо та перевертаємо</div>
+      <div class="card-subtitle">📶 Array.Sort()</div>
+      <p>Сортує масив за зростанням. Вбудований та дуже швидкий алгоритм (QuickSort / IntroSort).</p>
+
+      <div class="code-wrap">
+        <div class="code-header"><div class="code-dots"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span></div><span class="code-lang">C#</span></div>
+        <pre><span class="kw">int</span>[] <span class="vr">nums</span> = { <span class="nm">5</span>, <span class="nm">2</span>, <span class="nm">8</span>, <span class="nm">1</span>, <span class="nm">9</span>, <span class="nm">3</span> };
+<span class="tp">Array</span>.<span class="mt">Sort</span>(<span class="vr">nums</span>);
+<span class="cm">// nums тепер: [1, 2, 3, 5, 8, 9]</span>
+
+<span class="cm">// Сортування рядків</span>
+<span class="kw">string</span>[] <span class="vr">cities</span> = { <span class="str">"Київ"</span>, <span class="str">"Львів"</span>, <span class="str">"Одеса"</span>, <span class="str">"Харків"</span> };
+<span class="tp">Array</span>.<span class="mt">Sort</span>(<span class="vr">cities</span>);
+<span class="cm">// ["Київ", "Львів", "Одеса", "Харків"] (алфавітно)</span>
+
+<span class="cm">// Сортування частини масиву (з індексу 1, довжина 3)</span>
+<span class="kw">int</span>[] <span class="vr">data</span> = { <span class="nm">10</span>, <span class="nm">40</span>, <span class="nm">20</span>, <span class="nm">30</span>, <span class="nm">50</span> };
+<span class="tp">Array</span>.<span class="mt">Sort</span>(<span class="vr">data</span>, <span class="nm">1</span>, <span class="nm">3</span>);
+<span class="cm">// [10, 20, 30, 40, 50]</span>
+
+<span class="cm">// Сортування за спаданням (через LINQ)</span>
+<span class="tp">Array</span>.<span class="mt">Sort</span>(<span class="vr">nums</span>);
+<span class="tp">Array</span>.<span class="mt">Reverse</span>(<span class="vr">nums</span>);       <span class="cm">// тепер за спаданням!</span></pre>
+      </div>
+
+      <!-- Interactive Sort Demo -->
+      <div class="demo-area">
+        <div class="demo-title">🎮 Інтерактив: Сортування та реверс</div>
+        <p style="font-size:0.85rem;margin-bottom:0.8rem;color:var(--text3)">Введи числа через кому (або натисни "Випадкові числа"):</p>
+        <div class="input-row" style="margin-bottom:0.8rem">
+          <input class="demo-input" id="sort-input" value="5, 2, 8, 1, 9, 3, 7" style="flex:1;min-width:200px">
+          <button class="btn btn-secondary" onclick="randomSort()">🎲 Випадкові</button>
+        </div>
+        <div class="demo-controls">
+          <button class="btn btn-primary" onclick="demoSort('sort')">⬆️ Sort()</button>
+          <button class="btn btn-primary" onclick="demoSort('reverse')">⬇️ Reverse()</button>
+          <button class="btn btn-primary" onclick="demoSort('both')">⬇️ Sort + Reverse</button>
+          <button class="btn btn-secondary" onclick="demoSort('reset')">🔄 Reset</button>
+        </div>
+        <div id="sort-vis" style="display:flex;gap:8px;flex-wrap:wrap;margin:0.8rem 0;min-height:60px;align-items:flex-end"></div>
+        <div class="output-area" id="sort-out">// Натисни кнопку...</div>
+      </div>
+    </div>
+
+    <!-- IndexOf, Find, Contains -->
+    <div class="card reveal">
+      <div class="card-title">🔎 Пошук у масиві: IndexOf(), Find(), BinarySearch()</div>
+
+      <div class="accordion">
+        <button class="acc-header" onclick="toggleAcc(this)">🔢 Array.IndexOf() — знайти індекс елемента <span class="acc-arrow">▶</span></button>
+        <div class="acc-body">
+          <div class="code-wrap">
+            <div class="code-header"><div class="code-dots"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span></div><span class="code-lang">C#</span></div>
+            <pre><span class="kw">int</span>[] <span class="vr">arr</span> = { <span class="nm">10</span>, <span class="nm">20</span>, <span class="nm">30</span>, <span class="nm">40</span>, <span class="nm">20</span> };
+
+<span class="kw">int</span> <span class="vr">idx</span> = <span class="tp">Array</span>.<span class="mt">IndexOf</span>(<span class="vr">arr</span>, <span class="nm">20</span>);    <span class="cm">// 1 (перший входження)</span>
+<span class="kw">int</span> <span class="vr">idx2</span> = <span class="tp">Array</span>.<span class="mt">LastIndexOf</span>(<span class="vr">arr</span>, <span class="nm">20</span>); <span class="cm">// 4 (останнє входження)</span>
+<span class="kw">int</span> <span class="vr">idx3</span> = <span class="tp">Array</span>.<span class="mt">IndexOf</span>(<span class="vr">arr</span>, <span class="nm">99</span>);    <span class="cm">// -1 (не знайдено!)</span>
+
+<span class="cm">// Пошук у частині масиву</span>
+<span class="kw">int</span> <span class="vr">idx4</span> = <span class="tp">Array</span>.<span class="mt">IndexOf</span>(<span class="vr">arr</span>, <span class="nm">20</span>, <span class="nm">2</span>); <span class="cm">// шукати починаючи з індексу 2 → 4</span></pre>
+          </div>
+        </div>
+      </div>
+
+      <div class="accordion">
+        <button class="acc-header" onclick="toggleAcc(this)">⚡ Array.BinarySearch() — блискавичний пошук <span class="acc-arrow">▶</span></button>
+        <div class="acc-body">
+          <div class="info-box warn">
+            <div class="info-box-title">⚠️ Важливо!</div>
+            <p style="margin:0;font-size:0.88rem">BinarySearch працює тільки на <strong>відсортованих</strong> масивах! Якщо масив не відсортований — результат непередбачуваний.</p>
+          </div>
+          <div class="code-wrap">
+            <div class="code-header"><div class="code-dots"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span></div><span class="code-lang">C#</span></div>
+            <pre><span class="kw">int</span>[] <span class="vr">sorted</span> = { <span class="nm">2</span>, <span class="nm">5</span>, <span class="nm">10</span>, <span class="nm">15</span>, <span class="nm">20</span>, <span class="nm">30</span> };
+
+<span class="kw">int</span> <span class="vr">idx</span> = <span class="tp">Array</span>.<span class="mt">BinarySearch</span>(<span class="vr">sorted</span>, <span class="nm">15</span>);  <span class="cm">// 3</span>
+<span class="kw">int</span> <span class="vr">notFound</span> = <span class="tp">Array</span>.<span class="mt">BinarySearch</span>(<span class="vr">sorted</span>, <span class="nm">7</span>); <span class="cm">// від'ємне число (не знайдено)</span>
+
+<span class="cm">// Якщо від'ємне — елемент не знайдено</span>
+<span class="kw">if</span> (<span class="vr">notFound</span> < <span class="nm">0</span>)
+    <span class="tp">Console</span>.<span class="mt">WriteLine</span>(<span class="str">"Елемент 7 відсутній"</span>);
+
+<span class="cm">// Чому BinarySearch швидший?</span>
+<span class="cm">// IndexOf перевіряє КОЖЕН елемент: O(n)</span>
+<span class="cm">// BinarySearch ділить масив навпіл: O(log n)</span>
+<span class="cm">// Для масиву 1 000 000 елементів:</span>
+<span class="cm">// IndexOf — до 1 000 000 перевірок</span>
+<span class="cm">// BinarySearch — до 20 перевірок!</span></pre>
+          </div>
+        </div>
+      </div>
+
+    <!-- Copy, Clear, Fill  -->
+    <div class="card reveal">
+      <div class="card-title">✂️ Copy, Clear, Fill — маніпуляції з масивом</div>
+
+      <div class="code-wrap">
+        <div class="code-header"><div class="code-dots"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span></div><span class="code-lang">C#</span></div>
+        <pre><span class="kw">int</span>[] <span class="vr">source</span> = { <span class="nm">1</span>, <span class="nm">2</span>, <span class="nm">3</span>, <span class="nm">4</span>, <span class="nm">5</span> };
+
+<span class="cm">// ===== Array.Copy() =====</span>
+<span class="kw">int</span>[] <span class="vr">dest</span> = <span class="kw">new int</span>[<span class="nm">5</span>];
+<span class="tp">Array</span>.<span class="mt">Copy</span>(<span class="vr">source</span>, <span class="vr">dest</span>, <span class="nm">5</span>);        <span class="cm">// копіюємо 5 елементів</span>
+<span class="cm">// dest = [1, 2, 3, 4, 5]</span>
+
+<span class="cm">// Копіювання частини</span>
+<span class="kw">int</span>[] <span class="vr">part</span> = <span class="kw">new int</span>[<span class="nm">3</span>];
+<span class="tp">Array</span>.<span class="mt">Copy</span>(<span class="vr">source</span>, <span class="nm">1</span>, <span class="vr">part</span>, <span class="nm">0</span>, <span class="nm">3</span>);  <span class="cm">// з [1], в [0], 3 елементи</span>
+<span class="cm">// part = [2, 3, 4]</span>
+
+<span class="cm">// Також є CopyTo() — метод масиву</span>
+<span class="kw">int</span>[] <span class="vr">dest2</span> = <span class="kw">new int</span>[<span class="nm">7</span>];
+<span class="vr">source</span>.<span class="mt">CopyTo</span>(<span class="vr">dest2</span>, <span class="nm">2</span>);           <span class="cm">// скопіювати в dest2 починаючи з позиції 2</span>
+<span class="cm">// dest2 = [0, 0, 1, 2, 3, 4, 5]</span>
+
+<span class="cm">// ===== Array.Clear() =====</span>
+<span class="kw">int</span>[] <span class="vr">arr</span> = { <span class="nm">10</span>, <span class="nm">20</span>, <span class="nm">30</span>, <span class="nm">40</span> };
+<span class="tp">Array</span>.<span class="mt">Clear</span>(<span class="vr">arr</span>, <span class="nm">1</span>, <span class="nm">2</span>);            <span class="cm">// обнулити 2 елементи з позиції 1</span>
+<span class="cm">// arr = [10, 0, 0, 40]</span>
+
+<span class="cm">// ===== Array.Fill() (C# 8+) =====</span>
+<span class="kw">int</span>[] <span class="vr">filled</span> = <span class="kw">new int</span>[<span class="nm">5</span>];
+<span class="tp">Array</span>.<span class="mt">Fill</span>(<span class="vr">filled</span>, <span class="nm">7</span>);              <span class="cm">// [7, 7, 7, 7, 7]</span>
+<span class="tp">Array</span>.<span class="mt">Fill</span>(<span class="vr">filled</span>, <span class="nm">0</span>, <span class="nm">2</span>, <span class="nm">3</span>);       <span class="cm">// [7, 7, 0, 0, 0] (з позиції 2, 3 елементи)</span>
+</pre>
+      </div>
+
+      <div class="demo-area">
+        <div class="demo-title">🎮 Демо: Copy та Clear</div>
+        <div class="demo-controls">
+          <button class="btn btn-primary" onclick="demoCopy('copy')">📋 Array.Copy()</button>
+          <button class="btn btn-primary" onclick="demoCopy('copyTo')">📋 CopyTo()</button>
+          <button class="btn btn-primary" onclick="demoCopy('clear')">🗑️ Clear()</button>
+          <button class="btn btn-primary" onclick="demoCopy('fill')">🎨 Fill()</button>
+        </div>
+        <div class="output-area" id="copy-out">// Натисни кнопку щоб побачити результат...</div>
+      </div>
+    </div>
+
+    <!-- Багатовимірні масиви -->
+    <div class="card reveal">
+      <div class="card-title">🗺️ Багатовимірні масиви та властивості</div>
+      <div class="code-wrap">
+        <div class="code-header"><div class="code-dots"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span></div><span class="code-lang">C#</span></div>
+        <pre><span class="cm">// 2D масив (матриця) — як таблиця Excel</span>
+<span class="kw">int</span>[,] <span class="vr">matrix</span> = {
+    { <span class="nm">1</span>, <span class="nm">2</span>, <span class="nm">3</span> },
+    { <span class="nm">4</span>, <span class="nm">5</span>, <span class="nm">6</span> },
+    { <span class="nm">7</span>, <span class="nm">8</span>, <span class="nm">9</span> }
+};
+
+<span class="tp">Console</span>.<span class="mt">WriteLine</span>(<span class="vr">matrix</span>[<span class="nm">1</span>, <span class="nm">2</span>]);          <span class="cm">// 6 (рядок 1, стовпець 2)</span>
+<span class="tp">Console</span>.<span class="mt">WriteLine</span>(<span class="vr">matrix</span>.<span class="vr">Rank</span>);            <span class="cm">// 2 (вимірність)</span>
+<span class="tp">Console</span>.<span class="mt">WriteLine</span>(<span class="vr">matrix</span>.<span class="vr">Length</span>);          <span class="cm">// 9 (всього елементів)</span>
+<span class="tp">Console</span>.<span class="mt">WriteLine</span>(<span class="vr">matrix</span>.<span class="mt">GetLength</span>(<span class="nm">0</span>));   <span class="cm">// 3 (рядків)</span>
+<span class="tp">Console</span>.<span class="mt">WriteLine</span>(<span class="vr">matrix</span>.<span class="mt">GetLength</span>(<span class="nm">1</span>));   <span class="cm">// 3 (стовпців)</span>
+<span class="tp">Console</span>.<span class="mt">WriteLine</span>(<span class="vr">matrix</span>.<span class="mt">GetUpperBound</span>(<span class="nm">0</span>)); <span class="cm">// 2 (макс. індекс по рядках)</span>
+
+<span class="cm">// Зубчастий масив (jagged) — масив масивів різної довжини</span>
+<span class="kw">int</span>[][] <span class="vr">jagged</span> = <span class="kw">new int</span>[<span class="nm">3</span>][];
+<span class="vr">jagged</span>[<span class="nm">0</span>] = <span class="kw">new int</span>[] { <span class="nm">1</span>, <span class="nm">2</span> };
+<span class="vr">jagged</span>[<span class="nm">1</span>] = <span class="kw">new int</span>[] { <span class="nm">3</span>, <span class="nm">4</span>, <span class="nm">5</span>, <span class="nm">6</span> };
+<span class="vr">jagged</span>[<span class="nm">2</span>] = <span class="kw">new int</span>[] { <span class="nm">7</span> };
+
+<span class="tp">Console</span>.<span class="mt">WriteLine</span>(<span class="vr">jagged</span>[<span class="nm">1</span>][<span class="nm">2</span>]);          <span class="cm">// 5</span>
+
+<span class="cm">// Властивості масиву</span>
+<span class="kw">int</span>[] <span class="vr">arr</span> = { <span class="nm">5</span>, <span class="nm">3</span>, <span class="nm">8</span>, <span class="nm">1</span> };
+<span class="tp">Console</span>.<span class="mt">WriteLine</span>(<span class="vr">arr</span>.<span class="vr">Length</span>);            <span class="cm">// 4</span>
+<span class="tp">Console</span>.<span class="mt">WriteLine</span>(<span class="vr">arr</span>.<span class="vr">Rank</span>);              <span class="cm">// 1 (одновимірний)</span>
+<span class="tp">Console</span>.<span class="mt">WriteLine</span>(<span class="vr">arr</span>.<span class="mt">GetLowerBound</span>(<span class="nm">0</span>)); <span class="cm">// 0 (мінімальний індекс)</span>
+<span class="tp">Console</span>.<span class="mt">WriteLine</span>(<span class="vr">arr</span>.<span class="mt">GetUpperBound</span>(<span class="nm">0</span>)); <span class="cm">// 3 (максимальний індекс)</span></pre>
+      </div>
+    </div>
+    </div>
+  </section>
+
+  <!-- ===================== SECTION: BOXING ===================== -->
+  <section id="tab-boxing" class="section">
+    <div class="hero-card" style="background: linear-gradient(135deg, #7c3aed, #d946ef);">
+      <span class="hero-emoji">🥊</span>
+      <h1>Boxing / Unboxing у C#</h1>
+      <p>Магія перетворення значень! Розберемо просто, з картинками та прикладами.</p>
+    </div>
+
+    <!-- Типи даних у C# -->
+    <div class="card reveal">
+      <div class="card-title">🏗️ Спочатку: Два типи даних у C#</div>
+      <p>Перш ніж зрозуміти Boxing, треба знати про <strong>два світи</strong> у C#:</p>
+
+      <div class="grid-2">
+        <div style="background: var(--vis-stack); border: 2px solid #38bdf8; border-radius: 14px; padding: 1.2rem;">
+          <div style="font-weight:900;color:#0284c7;margin-bottom:0.5rem;font-size:1rem">📚 Стек (Stack)</div>
+          <p style="margin:0;font-size:0.88rem;color:var(--text2)">Швидка пам'ять. Зберігає <strong>значимі типи</strong> (value types): int, double, bool, char, struct. Розмір відомий заздалегідь.</p>
+        </div>
+        <div style="background: var(--vis-heap); border: 2px solid #d946ef; border-radius: 14px; padding: 1.2rem;">
+          <div style="font-weight:900;color:#a21caf;margin-bottom:0.5rem;font-size:1rem">🗃️ Купа (Heap)</div>
+          <p style="margin:0;font-size:0.88rem;color:var(--text2)">Велика пам'ять. Зберігає <strong>посилальні типи</strong> (reference types): class, string, array. Керується Garbage Collector.</p>
+        </div>
+      </div>
+
+      <div class="code-wrap">
+        <div class="code-header"><div class="code-dots"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span></div><span class="code-lang">C#</span></div>
+        <pre><span class="cm">// Значимі типи — значення на СТЕКУ</span>
+<span class="kw">int</span> <span class="vr">x</span> = <span class="nm">42</span>;           <span class="cm">// 42 зберігається прямо на стеку</span>
+<span class="kw">double</span> <span class="vr">pi</span> = <span class="nm">3.14</span>;    <span class="cm">// 3.14 зберігається прямо на стеку</span>
+<span class="kw">bool</span> <span class="vr">flag</span> = <span class="kw">true</span>;    <span class="cm">// true зберігається прямо на стеку</span>
+
+<span class="cm">// Посилальні типи — об'єкт на КУПІ, посилання на стеку</span>
+<span class="kw">string</span> <span class="vr">str</span> = <span class="str">"Привіт"</span>;  <span class="cm">// "Привіт" на купі, str — адреса на стеку</span>
+<span class="kw">int</span>[] <span class="vr">arr</span> = { <span class="nm">1</span>,<span class="nm">2</span>,<span class="nm">3</span> };  <span class="cm">// масив на купі, arr — адреса на стеку</span></pre>
+      </div>
+    </div>
+
+    <!-- Boxing -->
+    <div class="card reveal">
+      <div class="card-title">📦 Boxing — "Упакування в коробку"</div>
+      <p><strong>Boxing</strong> — це коли ти береш <strong>значимий тип</strong> (int, double...) і кладеш його в <strong>object</strong>. Значення "упаковується" — C# створює новий об'єкт на купі і копіює туди значення.</p>
+
+      <div class="analogy">
+        <div class="analogy-title">📮 Аналогія: Посилка</div>
+        <p style="margin:0;color:var(--text2)">Уяви, у тебе є монета (int). Тебе просять покласти її у поштову коробку (object). Монета лишається монетою, але тепер вона в коробці. Коробка може зберігатися на складі (купа). Це і є boxing!</p>
+      </div>
+
+      <div class="steps">
+        <button class="step active" onclick="showStep(this, 'box-step', 0)">1. Початок</button>
+        <button class="step" onclick="showStep(this, 'box-step', 1)">2. Boxing</button>
+        <button class="step" onclick="showStep(this, 'box-step', 2)">3. Пам'ять</button>
+        <button class="step" onclick="showStep(this, 'box-step', 3)">4. Unboxing</button>
+      </div>
+
+      <div class="step-content active" id="box-step-0">
+        <p>У нас є звичайне ціле число:</p>
+        <div class="code-wrap">
+          <div class="code-header"><div class="code-dots"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span></div><span class="code-lang">C#</span></div>
+          <pre><span class="kw">int</span> <span class="vr">number</span> = <span class="nm">42</span>;
+<span class="cm">// Зберігається прямо на стеку</span>
+<span class="cm">// Займає 4 байти</span>
+<span class="cm">// Ніяких накладних витрат</span></pre>
+        </div>
+      </div>
+
+      <div class="step-content" id="box-step-1">
+        <p>Присвоюємо int до object — відбувається boxing:</p>
+        <div class="code-wrap">
+          <div class="code-header"><div class="code-dots"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span></div><span class="code-lang">C#</span></div>
+          <pre><span class="kw">int</span> <span class="vr">number</span> = <span class="nm">42</span>;         <span class="cm">// на стеку</span>
+<span class="tp">object</span> <span class="vr">boxed</span> = <span class="vr">number</span>;   <span class="cm">// ← BOXING відбувається тут!</span>
+<span class="cm">// C# робить це автоматично (неявний boxing)</span>
+<span class="cm">// 1. Виділяє пам'ять на купі</span>
+<span class="cm">// 2. Копіює 42 туди</span>
+<span class="cm">// 3. boxed містить адресу цього об'єкта</span></pre>
+        </div>
+      </div>
+
+      <div class="step-content" id="box-step-2">
+        <p>Що відбувається в пам'яті:</p>
+        <div class="memory-diagram">
+          <div class="memory-section">
+            <div class="memory-section-header stack-header">📚 Стек (Stack)</div>
+            <div class="memory-cells">
+              <div class="mem-cell mem-cell-stack">
+                <span class="mem-cell-name">number</span>
+                <span class="mem-cell-val">42</span>
+                <span class="mem-cell-type">int</span>
+              </div>
+              <div class="mem-cell mem-cell-stack">
+                <span class="mem-cell-name">boxed</span>
+                <span class="mem-cell-val">→ 0x2A10</span>
+                <span class="mem-cell-type">object (адреса)</span>
+              </div>
+            </div>
+          </div>
+          <div class="memory-section">
+            <div class="memory-section-header heap-header">🗃️ Купа (Heap)</div>
+            <div class="memory-cells">
+              <div class="mem-cell mem-cell-heap">
+                <span class="mem-cell-name">0x2A10</span>
+                <span class="mem-cell-val">[ 42 ]</span>
+                <span class="mem-cell-type">boxed Int32</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="step-content" id="box-step-3">
+        <p><strong>Unboxing</strong> — витягуємо значення назад:</p>
+        <div class="code-wrap">
+          <div class="code-header"><div class="code-dots"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span></div><span class="code-lang">C#</span></div>
+          <pre><span class="tp">object</span> <span class="vr">boxed</span> = <span class="nm">42</span>;          <span class="cm">// boxing</span>
+<span class="kw">int</span> <span class="vr">result</span> = (<span class="kw">int</span>)<span class="vr">boxed</span>;    <span class="cm">// UNBOXING — явний каст</span>
+<span class="cm">// C# йде на купу, бере значення, кладе на стек</span>
+
+<span class="cm">// Помилка! Не можна unboxing в неправильний тип</span>
+<span class="tp">object</span> <span class="vr">boxedInt</span> = <span class="nm">42</span>;
+<span class="kw">double</span> <span class="vr">wrong</span> = (<span class="kw">double</span>)<span class="vr">boxedInt</span>; <span class="cm">// ❌ InvalidCastException!</span>
+
+<span class="cm">// Правильний спосіб</span>
+<span class="kw">double</span> <span class="vr">correct</span> = (<span class="kw">double</span>)(<span class="kw">int</span>)<span class="vr">boxedInt</span>; <span class="cm">// ✅ спочатку unbox, потім конвертуй</span></pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- INTERACTIVE VISUALIZATION -->
+    <div class="card reveal">
+      <div class="card-title">🎮 Інтерактивна Візуалізація Boxing / Unboxing</div>
+
+      <div class="boxing-btn-row">
+        <button class="btn btn-primary" onclick="animateBoxing('box')">📦 Boxing (int → object)</button>
+        <button class="btn btn-primary" onclick="animateBoxing('unbox')">📤 Unboxing (object → int)</button>
+        <button class="btn btn-secondary" onclick="animateBoxing('reset')">🔄 Reset</button>
+      </div>
+
+      <div class="boxing-vis" id="boxing-vis">
+        <div style="text-align:center">
+          <div class="mem-block stack-block" id="vis-int">
+            <div class="mem-label">📚 Стек</div>
+            <div class="mem-value" id="vis-int-val" style="color:#0284c7">42</div>
+            <div class="mem-type">int number</div>
+          </div>
+        </div>
+        <div class="arrow-container" id="vis-arrow" style="opacity:0.2">
+          <span class="arrow-label" id="arrow-label">boxing</span>
+          <span class="arrow">⟶</span>
+        </div>
+        <div style="text-align:center">
+          <div class="mem-block heap-block" id="vis-heap" style="opacity:0.3">
+            <div class="mem-label">🗃️ Купа</div>
+            <div class="mem-value" id="vis-heap-val" style="color:#a21caf">?</div>
+            <div class="mem-type">object boxed</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="output-area" id="boxing-out" style="margin-top:0.5rem">// Натисни "Boxing" щоб побачити магію...</div>
+    </div>
+
+    <!-- ⚠️ ВАЖЛИВЕ ПОПЕРЕДЖЕННЯ: кожен boxing = новий об'єкт -->
+    <div class="card reveal" style="border: 2.5px solid #f59e0b; background: linear-gradient(135deg, rgba(251,191,36,0.13), rgba(239,68,68,0.10));">
+      <div style="display:flex;align-items:center;gap:0.7rem;margin-bottom:1rem">
+        <span style="font-size:2rem;line-height:1">⚠️</span>
+        <div style="font-size:1.15rem;font-weight:900;color:#b45309">ВАЖЛИВО знати про Boxing!</div>
+      </div>
+      <div style="background:linear-gradient(135deg,#fef3c7,#fde68a);border:2px solid #f59e0b;border-radius:14px;padding:1.3rem 1.5rem;margin-bottom:1rem">
+        <div style="font-size:1.05rem;font-weight:900;color:#92400e;margin-bottom:0.6rem">
+          📦 Кожен раз Boxing = НОВИЙ об'єкт на купі!
+        </div>
+        <p style="margin:0;color:#78350f;font-weight:700;font-size:0.97rem">
+          Навіть якщо ти упаковуєш одне й те саме значення кілька разів поспіль — кожного разу у пам'яті створюється окремий новий об'єкт. Вони не є одним і тим самим об'єктом, хоча значення всередині однакові!
+        </p>
+      </div>
+      <div class="code-wrap">
+        <div class="code-header"><div class="code-dots"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span></div><span class="code-lang">C#</span></div>
+        <pre><span class="kw">int</span> <span class="vr">number</span> = <span class="nm">42</span>;
+
+<span class="cm">// Три рази boxing — три РІЗНИХ об'єкти на купі!</span>
+<span class="tp">object</span> <span class="vr">box1</span> = <span class="vr">number</span>;   <span class="cm">// ← новий об'єкт #1 (адреса, напр. 0x1000)</span>
+<span class="tp">object</span> <span class="vr">box2</span> = <span class="vr">number</span>;   <span class="cm">// ← новий об'єкт #2 (адреса, напр. 0x1020)</span>
+<span class="tp">object</span> <span class="vr">box3</span> = <span class="vr">number</span>;   <span class="cm">// ← новий об'єкт #3 (адреса, напр. 0x1040)</span>
+
+<span class="cm">// Значення всередині однакові, але об'єкти — РІЗНІ!</span>
+<span class="tp">Console</span>.<span class="mt">WriteLine</span>(<span class="vr">box1</span>.<span class="mt">Equals</span>(<span class="vr">box2</span>));              <span class="cm">// True  (значення однакові)</span>
+<span class="tp">Console</span>.<span class="mt">WriteLine</span>(<span class="tp">object</span>.<span class="mt">ReferenceEquals</span>(<span class="vr">box1</span>, <span class="vr">box2</span>)); <span class="cm">// False (різні адреси!)</span>
+<span class="tp">Console</span>.<span class="mt">WriteLine</span>(<span class="tp">object</span>.<span class="mt">ReferenceEquals</span>(<span class="vr">box1</span>, <span class="vr">box3</span>)); <span class="cm">// False (теж різні!)</span></pre>
+      </div>
+      <div style="background:linear-gradient(135deg,rgba(239,68,68,0.12),rgba(220,38,38,0.08));border:2px solid rgba(239,68,68,0.5);border-radius:12px;padding:1.1rem 1.3rem;margin-top:0.8rem">
+        <div style="font-weight:900;color:#dc2626;margin-bottom:0.5rem;font-size:0.95rem">🧠 Чому це важливо?</div>
+        <p style="margin:0;color:var(--text2);font-size:0.92rem">Уяви цикл на <strong>мільйон ітерацій</strong>, де boxing відбувається на кожній — це мільйон нових об'єктів у пам'яті, і Garbage Collector мусить їх усі прибрати. Звідси <strong>уповільнення програми</strong> та підвищене споживання пам'яті.</p>
+      </div>
+    </div>
+
+    <!-- Чому boxing повільний -->
+    <div class="card reveal">
+      <div class="card-title">⚡ Чому Boxing — дорога операція?</div>
+
+      <p>Кожен boxing вимагає:</p>
+
+      <div style="display:flex;flex-direction:column;gap:0.5rem;margin:1rem 0">
+        <div style="display:flex;align-items:center;gap:0.8rem;background:var(--bg2);padding:0.8rem 1rem;border-radius:10px">
+          <span style="font-size:1.3rem">1️⃣</span>
+          <div><strong>Виділення пам'яті на купі</strong> — операція з Garbage Collector</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:0.8rem;background:var(--bg2);padding:0.8rem 1rem;border-radius:10px">
+          <span style="font-size:1.3rem">2️⃣</span>
+          <div><strong>Копіювання значення</strong> зі стека в купу</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:0.8rem;background:var(--bg2);padding:0.8rem 1rem;border-radius:10px">
+          <span style="font-size:1.3rem">3️⃣</span>
+          <div><strong>Збереження посилання</strong> на стеку</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:0.8rem;background:rgba(220,38,38,0.08);padding:0.8rem 1rem;border-radius:10px;border:1px solid rgba(220,38,38,0.2)">
+          <span style="font-size:1.3rem">💀</span>
+          <div><strong>Навантаження на GC</strong> — об'єкти на купі треба прибирати</div>
+        </div>
+      </div>
+
+      <div class="code-wrap">
+        <div class="code-header"><div class="code-dots"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span></div><span class="code-lang">C#</span></div>
+        <pre><span class="cm">// ❌ ПОГАНО: мільйон boxing-операцій!</span>
+<span class="tp">ArrayList</span> <span class="vr">list</span> = <span class="kw">new</span> <span class="tp">ArrayList</span>();
+<span class="kw">for</span> (<span class="kw">int</span> <span class="vr">i</span> = <span class="nm">0</span>; <span class="vr">i</span> < <span class="nm">1_000_000</span>; <span class="vr">i</span>++)
+    <span class="vr">list</span>.<span class="mt">Add</span>(<span class="vr">i</span>); <span class="cm">// кожне Add() — це boxing!</span>
+
+<span class="cm">// ✅ ДОБРЕ: List&lt;T&gt; — узагальнений, без boxing!</span>
+<span class="tp">List</span>&lt;<span class="kw">int</span>&gt; <span class="vr">betterList</span> = <span class="kw">new</span> <span class="tp">List</span>&lt;<span class="kw">int</span>&gt;();
+<span class="kw">for</span> (<span class="kw">int</span> <span class="vr">i</span> = <span class="nm">0</span>; <span class="vr">i</span> < <span class="nm">1_000_000</span>; <span class="vr">i</span>++)
+    <span class="vr">betterList</span>.<span class="mt">Add</span>(<span class="vr">i</span>); <span class="cm">// ніякого boxing!</span></pre>
+      </div>
+
+      <!-- Performance Demo -->
+      <div class="demo-area">
+        <div class="demo-title">🏎️ Демо: Продуктивність</div>
+        <p style="font-size:0.85rem;color:var(--text3);margin-bottom:0.8rem">Симуляція: скільки операцій boxing/без boxing відбудеться?</p>
+        <div class="input-row">
+          <span style="font-size:0.88rem;color:var(--text2)">Кількість елементів:</span>
+          <input class="demo-input" id="perf-count" type="number" value="100000" style="width:120px">
+          <button class="btn btn-primary" onclick="demoPerfBoxing()">▶ Порівняти</button>
+        </div>
+        <div class="output-area" id="perf-out" style="margin-top:0.8rem">// Натисни "Порівняти"...</div>
+      </div>
+    </div>
+
+    <!-- Де boxing зустрічається -->
+    <div class="card reveal">
+      <div class="card-title">🔍 Де boxing зустрічається (часто непомітно!)</div>
+
+      <div class="code-wrap">
+        <div class="code-header"><div class="code-dots"><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span></div><span class="code-lang">C#</span></div>
+        <pre><span class="cm">// 1. ArrayList (старий спосіб збереження)</span>
+<span class="tp">ArrayList</span> <span class="vr">al</span> = <span class="kw">new</span> <span class="tp">ArrayList</span>();
+<span class="vr">al</span>.<span class="mt">Add</span>(<span class="nm">42</span>);           <span class="cm">// ← boxing! int → object</span>
+<span class="kw">int</span> <span class="vr">val</span> = (<span class="kw">int</span>)<span class="vr">al</span>[<span class="nm">0</span>]; <span class="cm">// ← unboxing! object → int</span>
+
+<span class="cm">// 2. Console.WriteLine (форматування)</span>
+<span class="kw">int</span> <span class="vr">x</span> = <span class="nm">5</span>;
+<span class="tp">Console</span>.<span class="mt">WriteLine</span>(<span class="str">"Значення: {0}"</span>, <span class="vr">x</span>); <span class="cm">// ← boxing! (params object[])</span>
+<span class="tp">Console</span>.<span class="mt">WriteLine</span>(<span class="str">$"Значення: {<span class="vr">x</span>}"</span>);    <span class="cm">// ← НЕ boxing (interpolation)</span>
+
+<span class="cm">// 3. Словник з object</span>
+<span class="tp">Dictionary</span>&lt;<span class="kw">string</span>, <span class="tp">object</span>&gt; <span class="vr">dict</span> = <span class="kw">new </span><span class="tp">Dictionary</span>&lt;<span class="kw">string</span>, <span class="kw">object</span>&gt;;
+<span class="vr">dict</span>[<span class="str">"age"</span>] = <span class="nm">25</span>;         <span class="cm">// ← boxing!</span>
+<span class="vr">dict</span>[<span class="str">"name"</span>] = <span class="str">"Олена"</span>;  <span class="cm">// ← не boxing (string — посилальний тип)</span>
+
+<span class="cm">// ✅ Уникнення boxing — використовуй generics!</span>
+<span class="tp">Dictionary</span>&lt;<span class="kw">string</span>, <span class="kw">int</span>&gt; <span class="vr">betterDict</span> = <span class="kw">new </span><span class="tp">Dictionary</span>&lt;<span class="kw">string</span>, <span class="kw">int</span>&gt;;
+<span class="vr">betterDict</span>[<span class="str">"age"</span>] = <span class="nm">25</span>;  <span class="cm">// ← НЕ boxing!</span></pre>
+      </div>
+    </div>
+
+    <!-- Summary -->
+    <div class="card reveal" style="background: linear-gradient(135deg, var(--card), var(--card2));">
+      <div class="card-title">📋 Підсумок: Boxing/Unboxing — що запам'ятати</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
+        <div style="background:rgba(5,150,105,0.1);border:1px solid var(--accent3);border-radius:12px;padding:1rem">
+          <div style="font-weight:900;color:var(--accent3);margin-bottom:0.5rem">✅ Boxing (int → object)</div>
+          <ul style="color:var(--text2);font-size:0.88rem;padding-left:1rem">
+            <li>Неявний (автоматичний)</li>
+            <li>Значення копіюється на купу</li>
+            <li>Повільніше ніж без boxing</li>
+            <li>Використовуй generics замість цього</li>
+          </ul>
+        </div>
+        <div style="background:rgba(124,58,237,0.1);border:1px solid var(--accent2);border-radius:12px;padding:1rem">
+          <div style="font-weight:900;color:var(--accent2);margin-bottom:0.5rem">📤 Unboxing (object → int)</div>
+          <ul style="color:var(--text2);font-size:0.88rem;padding-left:1rem">
+            <li>Явний (потрібен каст)</li>
+            <li>Значення копіюється зі стека</li>
+            <li>Може викинути InvalidCastException</li>
+            <li>Тип має збігатись точно!</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+
+</main>
+
+<footer class="footer">
+  🚀 © 2026 GlebKievsky. Всі права захищено.
+</footer>
+
+<script>
+// ===== THEME =====
+function setTheme(mode) {
+  document.documentElement.setAttribute('data-theme', mode);
+  localStorage.setItem('theme', mode);
+  updateThemeBtns(mode);
+  applyTheme(mode);
+}
+
+function applyTheme(mode) {
+  const mq = window.matchMedia('(prefers-color-scheme: dark)');
+  let resolved = mode;
+  if (mode === 'system') resolved = mq.matches ? 'dark' : 'light';
+  document.documentElement.setAttribute('data-resolved-theme', resolved);
+}
+
+function updateThemeBtns(mode) {
+  document.querySelectorAll('.theme-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.mode === mode);
+  });
+}
+
+(function initTheme() {
+  const saved = localStorage.getItem('theme') || 'system';
+  updateThemeBtns(saved);
+  document.documentElement.setAttribute('data-theme', saved);
+  applyTheme(saved);
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+    const cur = document.documentElement.getAttribute('data-theme');
+    if (cur === 'system') applyTheme('system');
+  });
+})();
+
+// ===== TABS =====
+function showTab(name) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  event.currentTarget.classList.add('active');
+}
+
+// ===== ACCORDION =====
+function toggleAcc(btn) {
+  const acc = btn.parentElement;
+  acc.classList.toggle('open');
+}
+
+// ===== STEPS =====
+function showStep(btn, prefix, idx) {
+  const parent = btn.parentElement;
+  parent.querySelectorAll('.step').forEach((s,i) => s.classList.toggle('active', i===idx));
+  document.querySelectorAll(`[id^="${prefix}-"]`).forEach((c,i) => c.classList.toggle('active', i===idx));
+}
+
+// ===== SCROLL REVEAL =====
+const obs = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if(e.isIntersecting) e.target.classList.add('revealed'); });
+}, { threshold: 0.05 });
+document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+
+// ===== DEMO: ToString =====
+function demoToString() {
+  const num = parseFloat(document.getElementById('ts-num').value) || 42;
+  const fmt = document.getElementById('ts-fmt').value;
+  const out = document.getElementById('ts-out');
+  let result = '';
+  try {
+    if (fmt === '') {
+      result = `<span class="info">// int.ToString()</span>\n<span class="ok">int</span> <span class="val">number</span> = ${num};\n<span class="val">number</span>.ToString() → <span class="ok">"${num}"</span>`;
+    } else if (fmt === 'F0') {
+      result = `<span class="info">// Формат "F0" — ціле число</span>\n<span class="val">${num}</span>.ToString(<span class="ok">"F0"</span>) → <span class="ok">"${num.toFixed(0)}"</span>`;
+    } else if (fmt === 'F2') {
+      result = `<span class="info">// Формат "F2" — 2 знаки після коми</span>\n<span class="val">${num}</span>.ToString(<span class="ok">"F2"</span>) → <span class="ok">"${num.toFixed(2)}"</span>`;
+    } else if (fmt === 'F4') {
+      result = `<span class="info">// Формат "F4" — 4 знаки після коми</span>\n<span class="val">${num}</span>.ToString(<span class="ok">"F4"</span>) → <span class="ok">"${num.toFixed(4)}"</span>`;
+    } else if (fmt === 'E2') {
+      result = `<span class="info">// Формат "E2" — науковий запис</span>\n<span class="val">${num}</span>.ToString(<span class="ok">"E2"</span>) → <span class="ok">"${num.toExponential(2).toUpperCase()}"</span>`;
+    } else if (fmt === 'P1') {
+      result = `<span class="info">// Формат "P1" — відсотки</span>\n<span class="val">${num}</span>.ToString(<span class="ok">"P1"</span>) → <span class="ok">"${(num*100).toFixed(1)} %"</span>`;
+    } else if (fmt === 'C2') {
+      result = `<span class="info">// Формат "C2" — валюта (залежить від культури)</span>\n<span class="val">${num}</span>.ToString(<span class="ok">"C2"</span>) → <span class="ok">"$${num.toFixed(2)}"</span>`;
+    }
+  } catch(e) { result = `<span class="err">Помилка: ${e.message}</span>`; }
+  out.innerHTML = result;
+}
+
+// ===== DEMO: Equals =====
+function demoEquals(type) {
+  const out = document.getElementById('eq-out');
+  const lines = {
+    same_ref: `<span class="info">// Один і той самий об'єкт</span>\nobject a = new object();\nobject b = a; <span class="gray">// b → той самий об'єкт</span>\n\na.Equals(b) → <span class="ok">True ✅</span>  <span class="gray">(одна адреса)</span>\nReferenceEquals(a, b) → <span class="ok">True ✅</span>`,
+    diff_obj: `<span class="info">// Два різних об'єкти Point {X=1, Y=2}</span>\nPoint p1 = new Point { X=1, Y=2 };\nPoint p2 = new Point { X=1, Y=2 };\n\np1.Equals(p2) → <span class="err">False ❌</span>  <span class="gray">(різні адреси!)</span>\nReferenceEquals(p1, p2) → <span class="err">False ❌</span>\n\n<span class="gray">// Щоб True — потрібно override Equals()</span>`,
+    strings: `<span class="info">// Рядки — особливий випадок</span>\nstring s1 = "привіт";\nstring s2 = "привіт";\n\ns1.Equals(s2) → <span class="ok">True ✅</span>  <span class="gray">(порівнює значення)</span>\nReferenceEquals(s1, s2) → <span class="ok">True ✅</span>  <span class="gray">(string interning!)</span>\n\ns1 == s2 → <span class="ok">True ✅</span>  <span class="gray">(оператор == перевизначений)</span>`,
+    nums: `<span class="info">// Числа (значимі типи)</span>\nint a = 10, b = 10;\n\na.Equals(b) → <span class="ok">True ✅</span>  <span class="gray">(порівнює значення)</span>\na == b → <span class="ok">True ✅</span>\n\n<span class="gray">// Boxing при виклику Equals через object:</span>\nobject oa = 10;\nobject ob = 10;\noa.Equals(ob) → <span class="ok">True ✅</span>  <span class="gray">(int перевизначив Equals)</span>\nReferenceEquals(oa, ob) → <span class="err">False ❌</span>  <span class="gray">(різні об'єкти!)</span>`,
+  };
+  out.innerHTML = lines[type] || '';
+}
+
+// ===== DEMO: GetType =====
+function demoGetType(type) {
+  const out = document.getElementById('gt-out');
+  const info = {
+    int: { name:'Int32', full:'System.Int32', base:'System.ValueType', val:'42', kw:'int' },
+    str: { name:'String', full:'System.String', base:'System.Object', val:'"Hello"', kw:'string' },
+    arr: { name:'Int32[]', full:'System.Int32[]', base:'System.Array', val:'{1,2,3}', kw:'int[]' },
+    bool: { name:'Boolean', full:'System.Boolean', base:'System.ValueType', val:'true', kw:'bool' },
+    dbl: { name:'Double', full:'System.Double', base:'System.ValueType', val:'3.14', kw:'double' },
+  };
+  const t = info[type];
+  out.innerHTML = `<span class="info">// ${t.kw} x = ${t.val};</span>\n\nx.GetType().Name → <span class="ok">"${t.name}"</span>\nx.GetType().FullName → <span class="ok">"${t.full}"</span>\nx.GetType().BaseType → <span class="ok">"${t.base}"</span>\ntypeof(${t.kw}) == x.GetType() → <span class="ok">True ✅</span>`;
+}
+
+// ===== DEMO: Sort =====
+let originalArr = [5, 2, 8, 1, 9, 3, 7];
+
+function renderBars(arr, label, color) {
+  const vis = document.getElementById('sort-vis');
+  vis.innerHTML = '';
+  const max = Math.max(...arr);
+  arr.forEach((v, i) => {
+    const bar = document.createElement('div');
+    bar.style.cssText = `display:flex;flex-direction:column;align-items:center;gap:4px`;
+    const h = Math.max(20, (v / max) * 80);
+    bar.innerHTML = `<span style="font-family:'JetBrains Mono',monospace;font-size:0.75rem;color:var(--text2)">${v}</span>
+      <div style="width:36px;height:${h}px;background:${color || 'var(--accent)'};border-radius:6px 6px 0 0;transition:height 0.5s ease"></div>
+      <span style="font-size:0.65rem;color:var(--text3)">[${i}]</span>`;
+    vis.appendChild(bar);
+  });
+}
+
+function demoSort(mode) {
+  const input = document.getElementById('sort-input').value;
+  let arr = input.split(',').map(s => parseInt(s.trim())).filter(n => !isNaN(n));
+  if (arr.length === 0) arr = [5, 2, 8, 1, 9, 3, 7];
+  originalArr = [...arr];
+  const out = document.getElementById('sort-out');
+
+  if (mode === 'reset') {
+    renderBars(originalArr, 'Reset', 'var(--accent)');
+    out.innerHTML = `<span class="info">// Масив відновлено</span>\n[${originalArr.join(', ')}]`;
+    return;
+  }
+  if (mode === 'sort') {
+    const sorted = [...arr].sort((a,b)=>a-b);
+    renderBars(sorted, 'Sorted', 'var(--accent3)');
+    out.innerHTML = `<span class="info">// Array.Sort() — за зростанням</span>\nДо: [${arr.join(', ')}]\nПісля: [<span class="ok">${sorted.join(', ')}</span>]`;
+  } else if (mode === 'reverse') {
+    const rev = [...arr].reverse();
+    renderBars(rev, 'Reversed', 'var(--accent2)');
+    out.innerHTML = `<span class="info">// Array.Reverse() — перевертання</span>\nДо: [${arr.join(', ')}]\nПісля: [<span class="ok">${rev.join(', ')}</span>]`;
+  } else if (mode === 'both') {
+    const both = [...arr].sort((a,b)=>b-a);
+    renderBars(both, 'SortedDesc', 'var(--accent4)');
+    out.innerHTML = `<span class="info">// Array.Sort() + Array.Reverse() — за спаданням</span>\nДо: [${arr.join(', ')}]\nПісля: [<span class="ok">${both.join(', ')}</span>]`;
+  }
+}
+
+function randomSort() {
+  const rnd = Array.from({length:8}, () => Math.floor(Math.random()*50)+1);
+  document.getElementById('sort-input').value = rnd.join(', ');
+  renderBars(rnd, 'Random', 'var(--accent)');
+  document.getElementById('sort-out').innerHTML = `<span class="info">// Нові випадкові числа: [${rnd.join(', ')}]</span>`;
+}
+
+// Initial bars
+renderBars([5,2,8,1,9,3,7], '', 'var(--accent)');
+
+// ===== DEMO: Find =====
+function demoFind(type) {
+  const arr = [3, 7, 12, 5, 18, 2, 25, 9];
+  const val = parseInt(document.getElementById('find-val').value) || 12;
+  const out = document.getElementById('find-out');
+
+  if (type === 'indexOf') {
+    const idx = arr.indexOf(val);
+    if (idx >= 0) {
+      out.innerHTML = `<span class="info">// Array.IndexOf(arr, ${val})</span>\nМасив: [${arr.map((v,i)=>i===idx?`<span class="ok">${v}</span>`:v).join(', ')}]\nРезультат: індекс <span class="ok">${idx}</span> ✅`;
+    } else {
+      out.innerHTML = `<span class="info">// Array.IndexOf(arr, ${val})</span>\nМасив: [${arr.join(', ')}]\nРезультат: <span class="err">-1 (не знайдено) ❌</span>`;
+    }
+  } else if (type === 'find') {
+    const found = arr.filter(n => n > val);
+    out.innerHTML = `<span class="info">// Array.FindAll(arr, n => n > ${val})</span>\nМасив: [${arr.join(', ')}]\nУмова: n > ${val}\nРезультат: [<span class="ok">${found.join(', ')}</span>]\nКількість: <span class="val">${found.length}</span>`;
+  } else if (type === 'exists') {
+    const exists = arr.some(n => n > val);
+    out.innerHTML = `<span class="info">// Array.Exists(arr, n => n > ${val})</span>\nМасив: [${arr.join(', ')}]\nЧи існує елемент > ${val}? → <span class="${exists?'ok':'err'}">${exists ? 'True ✅' : 'False ❌'}</span>`;
+  }
+}
+
+// ===== DEMO: Copy =====
+function demoCopy(type) {
+  const out = document.getElementById('copy-out');
+  if (type === 'copy') {
+    out.innerHTML = `<span class="info">// Array.Copy(source, dest, count)</span>\nint[] source = { 1, 2, 3, 4, 5 };\nint[] dest = new int[5];\nArray.Copy(source, dest, 5);\n\ndest → [<span class="ok">1, 2, 3, 4, 5</span>]\n\n<span class="info">// Копіювання частини</span>\nint[] part = new int[3];\nArray.Copy(source, 1, part, 0, 3);\npart → [<span class="ok">2, 3, 4</span>]`;
+  } else if (type === 'copyTo') {
+    out.innerHTML = `<span class="info">// source.CopyTo(dest, startIndex)</span>\nint[] source = { 1, 2, 3 };\nint[] dest = new int[7];\nsource.CopyTo(dest, 2); <span class="gray">// починати з позиції 2</span>\n\ndest → [<span class="ok">0, 0, 1, 2, 3, 0, 0</span>]`;
+  } else if (type === 'clear') {
+    out.innerHTML = `<span class="info">// Array.Clear(arr, start, count)</span>\nint[] arr = { 10, 20, 30, 40, 50 };\n\nArray.Clear(arr, 1, 3); <span class="gray">// обнулити 3 ел. з позиції 1</span>\narr → [<span class="ok">10, 0, 0, 0, 50</span>]\n\nArray.Clear(arr, 0, arr.Length); <span class="gray">// обнулити весь масив</span>\narr → [<span class="ok">0, 0, 0, 0, 0</span>]`;
+  } else if (type === 'fill') {
+    out.innerHTML = `<span class="info">// Array.Fill(arr, value)</span>\nint[] arr = new int[5];\nArray.Fill(arr, 7);\narr → [<span class="ok">7, 7, 7, 7, 7</span>]\n\n<span class="info">// Array.Fill(arr, value, start, count)</span>\nArray.Fill(arr, 0, 2, 2);\narr → [<span class="ok">7, 7, 0, 0, 7</span>]`;
+  } else if (type === 'resize') {
+    out.innerHTML = `<span class="info">// Array.Resize(ref arr, newSize)</span>\nint[] arr = { 1, 2, 3 };\n<span class="gray">// Збільшити</span>\nArray.Resize(ref arr, 5);\narr → [<span class="ok">1, 2, 3, 0, 0</span>]\n\n<span class="gray">// Зменшити</span>\nArray.Resize(ref arr, 2);\narr → [<span class="ok">1, 2</span>]\n\n<span class="gray">⚠️ Resize створює НОВИЙ масив!</span>`;
+  }
+}
+
+// ===== BOXING ANIMATION =====
+let boxingState = 'initial';
+
+function animateBoxing(action) {
+  const vis = document.getElementById('boxing-vis');
+  const intBlock = document.getElementById('vis-int');
+  const heapBlock = document.getElementById('vis-heap');
+  const arrow = document.getElementById('vis-arrow');
+  const arrowLabel = document.getElementById('arrow-label');
+  const heapVal = document.getElementById('vis-heap-val');
+  const intVal = document.getElementById('vis-int-val');
+  const out = document.getElementById('boxing-out');
+
+  if (action === 'reset') {
+    intBlock.style.opacity = '1';
+    intBlock.style.transform = 'scale(1)';
+    heapBlock.style.opacity = '0.3';
+    heapBlock.style.transform = 'scale(0.9)';
+    arrow.style.opacity = '0.2';
+    intVal.textContent = '42';
+    heapVal.textContent = '?';
+    boxingState = 'initial';
+    out.innerHTML = '<span class="gray">// Reset виконано</span>';
+    return;
+  }
+
+  if (action === 'box') {
+    boxingState = 'boxed';
+    intBlock.style.transform = 'scale(0.95)';
+    setTimeout(() => {
+      heapBlock.style.opacity = '1';
+      heapBlock.style.transform = 'scale(1.05)';
+      arrow.style.opacity = '1';
+      arrowLabel.textContent = 'boxing →';
+      heapVal.textContent = '42';
+      setTimeout(() => heapBlock.style.transform = 'scale(1)', 300);
+    }, 300);
+    out.innerHTML = `<span class="info">// int number = 42;  (на стеку)</span>
+<span class="info">// object boxed = number;  ← BOXING!</span>
+<span class="ok">✅ C# автоматично:</span>
+   1. Виділив пам'ять на купі (~16 байт)
+   2. Скопіював значення <span class="val">42</span> на купу
+   3. <span class="val">boxed</span> тепер зберігає адресу об'єкта
+
+<span class="gray">// number та boxed — незалежні копії!</span>`;
+  }
+
+  if (action === 'unbox') {
+    if (boxingState !== 'boxed') {
+      out.innerHTML = '<span class="err">// Спочатку зроби Boxing!</span>';
+      return;
+    }
+    boxingState = 'unboxed';
+    arrowLabel.textContent = '← unboxing';
+    heapBlock.style.transform = 'scale(0.95)';
+    setTimeout(() => {
+      intVal.textContent = '42';
+      intBlock.style.transform = 'scale(1.05)';
+      setTimeout(() => intBlock.style.transform = 'scale(1)', 300);
+    }, 300);
+    out.innerHTML = `<span class="info">// object boxed = 42;  (після boxing)</span>
+<span class="info">// int result = (int)boxed;  ← UNBOXING!</span>
+<span class="ok">✅ C# автоматично:</span>
+   1. Перевірив, що boxed справді містить int
+   2. Зайшов на купу за адресою
+   3. Скопіював значення <span class="val">42</span> на стек
+
+<span class="gray">// result = 42 (int на стеку)</span>
+<span class="gray">// Об'єкт на купі — для Garbage Collector!</span>`;
+  }
+}
+
+// ===== DEMO: Performance Boxing =====
+function demoPerfBoxing() {
+  const count = parseInt(document.getElementById('perf-count').value) || 100000;
+  const out = document.getElementById('perf-out');
+
+  const fmt = (n) => n.toLocaleString('uk-UA');
+
+  const boxingOps = count; // every add = boxing
+  const noBoxingOps = 0;
+  const gcPressure = Math.floor(count * 16 / 1024);
+
+  out.innerHTML = `<span class="info">// Порівняння: ${fmt(count)} елементів</span>
+
+<span class="err">❌ ArrayList (з boxing):</span>
+   Операцій boxing: <span class="val">${fmt(boxingOps)}</span>
+   Пам'ять на купі: ~<span class="val">${fmt(gcPressure)}</span> КБ
+   GC тиск: <span class="err">Високий</span>
+
+<span class="ok">✅ List&lt;int&gt; (без boxing):</span>
+   Операцій boxing: <span class="ok">0</span>
+   Пам'ять на купі: ~<span class="ok">0 КБ</span> (дані на стеку)
+   GC тиск: <span class="ok">Мінімальний</span>
+
+<span class="gray">// Висновок: List&lt;T&gt; набагато ефективніший!</span>
+<span class="gray">// Використовуй generics скрізь, де можливо.</span>`;
+}
+
+
+</script>
+</body>
+</html>
